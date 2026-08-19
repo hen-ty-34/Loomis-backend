@@ -67,9 +67,12 @@ app.get("/api/test-db", async (req, res) => {
     console.error("Database error:", error);
 
     res.status(500).json({
-      success: false,
-      message: "Database connection failed",
-    });
+  success: false,
+  message: "Database connection failed",
+  error: error.message,
+});
+    
+    
   }
 });
 
