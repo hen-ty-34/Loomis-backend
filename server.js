@@ -47,6 +47,7 @@ const normalizeShipment = (shipment, trackingHistory = []) => ({
 });
 
 app.use(cors());
+app.options("*", cors());
 app.use(express.json());
 
 app.use((req, res, next) => {
