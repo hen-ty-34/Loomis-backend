@@ -43,6 +43,7 @@ const normalizeShipment = (shipment, trackingHistory = []) => ({
     status: entry.status,
     location: entry.location,
     description: entry.description,
+    created_at: entry.created_at,
   })),
 });
 
