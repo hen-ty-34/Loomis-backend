@@ -567,14 +567,6 @@ process.on("uncaughtException", (error) => {
   process.exit(1);
 });
 
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Logistics server running on http://localhost:${PORT}`);
-  });
-}
-
-module.exports = app;
-
 app.get("/api/debug/tables", async (req, res) => {
   try {
     const [database] = await db.query("SELECT DATABASE() AS database_name");
@@ -595,3 +587,11 @@ app.get("/api/debug/tables", async (req, res) => {
     });
   }
 });
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Logistics server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
