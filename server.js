@@ -45,6 +45,8 @@ const normalizeShipment = (shipment, trackingHistory = []) => ({
   currentLocation: shipment.current_location,
   status: toTitleCase(shipment.status),
   estimatedDelivery: formatDate(shipment.estimated_delivery),
+  created_at: formatTimestamp(shipment.created_at),
+  updated_at: formatTimestamp(shipment.updated_at),
   trackingHistory: trackingHistory.map((entry) => ({
     id: entry.id,
     status: entry.status,
@@ -100,8 +102,8 @@ app.get("/api/shipments/:trackingNumber", async (req, res) => {
         current_location,
         status,
         estimated_delivery,
-        created_at,
-        updated_at
+        DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at,
+        DATE_FORMAT(updated_at, '%Y-%m-%dT%H:%i:%sZ') AS updated_at
       FROM shipments
       WHERE tracking_number = ?
       `,
@@ -124,7 +126,7 @@ app.get("/api/shipments/:trackingNumber", async (req, res) => {
         status,
         location,
         description,
-        DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at
+        DATE_FORMAT(COALESCE(created_at, CURRENT_TIMESTAMP), '%Y-%m-%dT%H:%i:%sZ') AS created_at
       FROM shipment_tracking
       WHERE shipment_id = ?
       ORDER BY created_at ASC
@@ -317,7 +319,7 @@ app.post(
 
     const createdShipment = rows[0];
     const [createdHistory] = await db.query(
-      `SELECT id, status, location, description, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at FROM shipment_tracking WHERE shipment_id = ? ORDER BY id ASC`,
+      `SELECT id, status, location, description, DATE_FORMAT(COALESCE(created_at, CURRENT_TIMESTAMP), '%Y-%m-%dT%H:%i:%sZ') AS created_at FROM shipment_tracking WHERE shipment_id = ? ORDER BY id ASC`,
       [shipmentId]
     );
 
