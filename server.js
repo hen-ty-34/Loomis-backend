@@ -29,6 +29,13 @@ const formatDate = (value) => {
   return date.toISOString().slice(0, 10);
 };
 
+const formatTimestamp = (value) => {
+  if (!value) return null;
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+};
+
 const normalizeShipment = (shipment, trackingHistory = []) => ({
   id: shipment.id,
   trackingNumber: shipment.tracking_number,
@@ -43,7 +50,7 @@ const normalizeShipment = (shipment, trackingHistory = []) => ({
     status: entry.status,
     location: entry.location,
     description: entry.description,
-    created_at: entry.created_at,
+    created_at: formatTimestamp(entry.created_at ?? entry.date),
   })),
 });
 
@@ -117,7 +124,7 @@ app.get("/api/shipments/:trackingNumber", async (req, res) => {
         status,
         location,
         description,
-        created_at
+        DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at
       FROM shipment_tracking
       WHERE shipment_id = ?
       ORDER BY created_at ASC
@@ -310,7 +317,7 @@ app.post(
 
     const createdShipment = rows[0];
     const [createdHistory] = await db.query(
-      `SELECT id, status, location, description FROM shipment_tracking WHERE shipment_id = ? ORDER BY id ASC`,
+      `SELECT id, status, location, description, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at FROM shipment_tracking WHERE shipment_id = ? ORDER BY id ASC`,
       [shipmentId]
     );
 
